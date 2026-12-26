@@ -33,9 +33,6 @@
     return Array.from(document.querySelectorAll('[id^="view-"]'));
   }
 
-  /* =========================================================
-     1. DEDICATED ORCHARD SIDEBAR TAB
-  ========================================================= */
   function ensureOrchardTab() {
     const nav =
       document.querySelector('.sidebar-nav') ||
@@ -94,51 +91,49 @@
     }
   }
 
-  /* =========================================================
-     2. FULL MONTHLY CALENDAR (2027 Tab)
-  ========================================================= */
   function ensureCalendarStyles() {
-  if (document.getElementById('bloomCalFixStyle')) return;
-  const style = document.createElement('style');
-  style.id = 'bloomCalFixStyle';
-  style.textContent = `
-    #monthlyCalCard .cal-header {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
-    }
-    #monthlyCalCard .cal-weekdays {
-      display: grid !important;
-      grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-      gap: 6px; margin-bottom: 6px; text-align: center;
-      font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--text-muted);
-    }
-    #monthlyCalCard .cal-grid {
-      display: grid !important;
-      grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-      gap: 6px;
-    }
-    #monthlyCalCard .cal-cell {
-      min-height: 86px; padding: 7px; border-radius: 10px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 4px;
-      cursor: pointer; min-width: 0;
-    }
-    #monthlyCalCard .cal-cell.other-month { opacity: 0.45; }
-    #monthlyCalCard .cal-cell.is-today {
-      border: 2px solid var(--accent);
-      background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
-    }
-    #monthlyCalCard .cal-num { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
-    #monthlyCalCard .cal-pill {
-      font-size: 0.7rem; padding: 2px 6px; border-radius: 6px;
-      background: var(--accent-soft); color: var(--text);
-      border-left: 2.5px solid var(--accent);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-  `;
-  document.head.appendChild(style);
-}
+    if (document.getElementById('bloomCalFixStyle')) return;
+    const style = document.createElement('style');
+    style.id = 'bloomCalFixStyle';
+    style.textContent = `
+      #monthlyCalCard .cal-header {
+        display: flex; justify-content: space-between; align-items: center;
+        flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+      }
+      #monthlyCalCard .cal-weekdays {
+        display: grid !important;
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        gap: 6px; margin-bottom: 6px; text-align: center;
+        font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
+        letter-spacing: 0.06em; color: var(--text-muted);
+      }
+      #monthlyCalCard .cal-grid {
+        display: grid !important;
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        gap: 6px;
+      }
+      #monthlyCalCard .cal-cell {
+        min-height: 86px; padding: 7px; border-radius: 10px;
+        background: var(--surface-2); border: 1px solid var(--border);
+        display: flex; flex-direction: column; gap: 4px;
+        cursor: pointer; min-width: 0;
+      }
+      #monthlyCalCard .cal-cell.other-month { opacity: 0.45; }
+      #monthlyCalCard .cal-cell.is-today {
+        border: 2px solid var(--accent);
+        background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+      }
+      #monthlyCalCard .cal-num { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+      #monthlyCalCard .cal-pill {
+        font-size: 0.7rem; padding: 2px 6px; border-radius: 6px;
+        background: var(--accent-soft); color: var(--text);
+        border-left: 2.5px solid var(--accent);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   function renderMonthlyCalendar() {
     ensureCalendarStyles();
     const planner = document.getElementById('view-planner');
@@ -233,9 +228,6 @@
     });
   }
 
-  /* =========================================================
-     3. 31-DAY HABIT DOT GRID (2027 Tab)
-  ========================================================= */
   function renderHabitDotGrid() {
     const planner = document.getElementById('view-planner');
     if (!planner) return;
@@ -302,9 +294,6 @@
     });
   }
 
-  /* =========================================================
-     4. 3D-PROJECTED CANVAS ORCHARD
-  ========================================================= */
   function getHabitTotalDays(hid) {
     const state = ensureExtras();
     if (!state) return 0;
