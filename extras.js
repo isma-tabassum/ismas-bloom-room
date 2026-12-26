@@ -11,7 +11,6 @@
   let selectedTreeId = null;
   let hitTargets = [];
 
-  // Deterministic meadow details (grass tufts & tiny wildflowers)
   const MEADOW_DETAILS = Array.from({ length: 65 }, (_, i) => {
     const a = (i * 2.39996) % (Math.PI * 2);
     const r = 0.14 + Math.sqrt((i + 1) / 68) * 0.8;
@@ -19,6 +18,7 @@
   });
 
   function ensureExtras() {
+    if (!window.BloomApp || !BloomApp.state) return null;
     if (!BloomApp.state.calEvents) {
       BloomApp.state.calEvents = {
         '2027-01-15': ['Erasmus EMAI Deadline'],
@@ -29,33 +29,36 @@
     return BloomApp.state;
   }
 
-  /* =========================================================
-     1. TRUE SEPARATE PAGE + MATCHING SIDEBAR BUTTON
-  ========================================================= */
   function getAllViews() {
     return Array.from(document.querySelectorAll('[id^="view-"]'));
   }
 
+  /* =========================================================
+     1. DEDICATED ORCHARD SIDEBAR TAB
+  ========================================================= */
   function ensureOrchardTab() {
-    const nav = document.querySelector('.sidebar-nav') || document.querySelector('.sidebar nav');
-    const main = document.querySelector('.main-area');
+    const nav =
+      document.querySelector('.sidebar-nav') ||
+      document.querySelector('.sidebar nav') ||
+      document.querySelector('aside nav');
+    const main = document.querySelector('.main-area') || document.querySelector('main');
     if (!nav || !main) return;
 
     if (!document.getElementById('view-orchard')) {
       const sec = document.createElement('section');
       sec.id = 'view-orchard';
       sec.className = 'view hidden';
-      sec.style.display = 'none';
+      sec.style.setProperty('display', 'none', 'important');
       main.appendChild(sec);
     }
 
     if (!document.getElementById('navOrchardBtn')) {
-      // Clone an existing nav button so font, icon, and padding match 100%
-      const template = nav.querySelector('.nav-btn');
+      const template = nav.querySelector('.nav-btn[data-tab]') || nav.querySelector('.nav-btn');
       const btn = template ? template.cloneNode(true) : document.createElement('button');
       btn.id = 'navOrchardBtn';
       btn.className = 'nav-btn';
       btn.dataset.tab = 'orchard';
+      btn.removeAttribute('aria-current');
 
       const spans = btn.querySelectorAll('span, small');
       if (spans.length >= 2) {
@@ -64,9 +67,7 @@
       } else {
         btn.innerHTML = '<span>🌳</span><span>Orchard</span>';
       }
-      nav.appendChild(btn);
 
-      // Clicking Orchard hides every other view cleanly
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -75,24 +76,21 @@
         getAllViews().forEach(v => {
           const isOrchard = v.id === 'view-orchard';
           v.classList.toggle('hidden', !isOrchard);
-          v.style.display = isOrchard ? 'block' : 'none';
+          v.classList.toggle('active', isOrchard);
+          if (isOrchard) {
+            v.style.removeProperty('display');
+            if (getComputedStyle(v).display === 'none') {
+              v.style.setProperty('display', 'block', 'important');
+            }
+          } else {
+            v.style.setProperty('display', 'none', 'important');
+          }
         });
         window.scrollTo({ top: 0, behavior: 'instant' });
         renderOrchardView();
       });
 
-      // Clicking any other sidebar tab hides Orchard and restores native display
-      document.querySelectorAll('.nav-btn').forEach(other => {
-        if (other.id !== 'navOrchardBtn') {
-          other.addEventListener('click', () => {
-            const ov = document.getElementById('view-orchard');
-            if (ov) { ov.classList.add('hidden'); ov.style.display = 'none'; }
-            getAllViews().forEach(v => {
-              if (v.id !== 'view-orchard') v.style.display = '';
-            });
-          });
-        }
-      });
+      nav.appendChild(btn);
     }
   }
 
@@ -102,7 +100,8 @@
   function renderMonthlyCalendar() {
     const planner = document.getElementById('view-planner');
     if (!planner) return;
-    ensureExtras();
+    const state = ensureExtras();
+    if (!state) return;
 
     let card = document.getElementById('monthlyCalCard');
     if (!card) {
@@ -116,7 +115,7 @@
     const startOffset = (firstDay.getDay() + 6) % 7;
     const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
     const prevMonthDays = new Date(calYear, calMonth, 0).getDate();
-    const todayKey = BloomApp.getTodayKey();
+    const todayKey = typeof BloomApp.getTodayKey === 'function' ? BloomApp.getTodayKey() : '';
 
     let cellsHTML = '';
     const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
@@ -134,7 +133,7 @@
       }
 
       const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const evs = BloomApp.state.calEvents[key] || [];
+      const evs = state.calEvents[key] || [];
       cellsHTML += `
         <div class="cal-cell ${other ? 'other-month' : ''} ${key === todayKey ? 'is-today' : ''}" data-date="${key}">
           <span class="cal-num">${d}</span>
@@ -170,22 +169,22 @@
       if (!date) return;
       const title = prompt('Event name:');
       if (!title) return;
-      BloomApp.state.calEvents[date] = BloomApp.state.calEvents[date] || [];
-      BloomApp.state.calEvents[date].push(title.trim());
+      state.calEvents[date] = state.calEvents[date] || [];
+      state.calEvents[date].push(title.trim());
       BloomApp.save(); renderMonthlyCalendar();
     };
     card.querySelectorAll('.cal-cell').forEach(cell => {
       cell.onclick = (e) => {
         const pill = e.target.closest('.cal-pill');
         if (pill) {
-          BloomApp.state.calEvents[pill.dataset.evdate].splice(Number(pill.dataset.evidx), 1);
+          state.calEvents[pill.dataset.evdate].splice(Number(pill.dataset.evidx), 1);
           BloomApp.save(); return renderMonthlyCalendar();
         }
         const date = cell.dataset.date;
         const title = prompt(`Add event for ${date}:`);
         if (!title) return;
-        BloomApp.state.calEvents[date] = BloomApp.state.calEvents[date] || [];
-        BloomApp.state.calEvents[date].push(title.trim());
+        state.calEvents[date] = state.calEvents[date] || [];
+        state.calEvents[date].push(title.trim());
         BloomApp.save(); renderMonthlyCalendar();
       };
     });
@@ -197,7 +196,8 @@
   function renderHabitDotGrid() {
     const planner = document.getElementById('view-planner');
     if (!planner) return;
-    ensureExtras();
+    const state = ensureExtras();
+    if (!state) return;
 
     let card = document.getElementById('habitDotCard');
     if (!card) {
@@ -210,8 +210,8 @@
 
     const daysInMonth = new Date(dotYear, dotMonth + 1, 0).getDate();
     const ymKey = `${dotYear}-${String(dotMonth + 1).padStart(2, '0')}`;
-    const monthData = BloomApp.state.habitDots[ymKey] || {};
-    const habits = BloomApp.state.habits || [];
+    const monthData = state.habitDots[ymKey] || {};
+    const habits = state.habits || [];
 
     const dayHeaders = Array.from({ length: daysInMonth }, (_, i) => `<th>${i + 1}</th>`).join('');
     const rowsHTML = habits.map((h, hIdx) => {
@@ -248,12 +248,12 @@
     card.querySelectorAll('.habit-dot').forEach(dot => {
       dot.onclick = () => {
         const hid = dot.dataset.hid, day = Number(dot.dataset.day);
-        BloomApp.state.habitDots[ymKey] = BloomApp.state.habitDots[ymKey] || {};
-        const arr = BloomApp.state.habitDots[ymKey][hid] || [];
+        state.habitDots[ymKey] = state.habitDots[ymKey] || {};
+        const arr = state.habitDots[ymKey][hid] || [];
         const idx = arr.indexOf(day);
         if (idx >= 0) arr.splice(idx, 1);
-        else { arr.push(day); BloomApp.addCoins(1, 'Habit dot logged! +1 🪙'); }
-        BloomApp.state.habitDots[ymKey][hid] = arr;
+        else { arr.push(day); if (typeof BloomApp.addCoins === 'function') BloomApp.addCoins(1, 'Habit dot logged! +1 🪙'); }
+        state.habitDots[ymKey][hid] = arr;
         BloomApp.save(); renderHabitDotGrid();
       };
     });
@@ -263,10 +263,12 @@
      4. 3D-PROJECTED CANVAS ORCHARD
   ========================================================= */
   function getHabitTotalDays(hid) {
-    const dots = BloomApp.state.habitDots || {};
+    const state = ensureExtras();
+    if (!state) return 0;
+    const dots = state.habitDots || {};
     let total = 0;
     Object.values(dots).forEach(m => { if (Array.isArray(m[hid])) total += m[hid].length; });
-    const h = (BloomApp.state.habits || []).find(x => x.id === hid);
+    const h = (state.habits || []).find(x => x.id === hid);
     if (h && h.done) total += 1;
     return total;
   }
@@ -281,11 +283,13 @@
 
   function drawOrchardCanvas() {
     const canvas = document.getElementById('orchardCanvas');
-    if (!canvas) return;
+    const state = ensureExtras();
+    if (!canvas || !state) return;
+
     const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
+    canvas.width = Math.max(1, rect.width * dpr);
+    canvas.height = Math.max(1, rect.height * dpr);
 
     const ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
@@ -300,7 +304,6 @@
 
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Soft Island Drop Shadow
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(cx, cy + 26, R * 1.03, R * tilt * 1.04, 0, 0, Math.PI * 2);
@@ -308,7 +311,6 @@
     ctx.fill();
     ctx.restore();
 
-    // 2. 3D Earth Rim
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(cx, cy + 12, R, R * tilt, 0, 0, Math.PI * 2);
@@ -316,7 +318,6 @@
     ctx.fill();
     ctx.restore();
 
-    // 3. Meadow Top Surface (Warm Sage that pairs with Blush Pink)
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(cx, cy, R, R * tilt, 0, 0, Math.PI * 2);
@@ -336,7 +337,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // Helper to project polar (r, angle) on island to 2D screen (x, y)
     const proj = (rNorm, angleOffset) => {
       const a = angleOffset + orchardAngle;
       return {
@@ -346,7 +346,6 @@
       };
     };
 
-    // 4. Rotating Pond
     const pondPos = proj(0.32, 0.8);
     ctx.save();
     ctx.beginPath();
@@ -358,7 +357,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // 5. Rotating Grass Tufts & Wildflowers
     MEADOW_DETAILS.forEach(d => {
       const p = proj(d.r, d.a);
       ctx.beginPath();
@@ -377,8 +375,7 @@
       }
     });
 
-    // 6. Place & Depth-Sort Habit Trees
-    const habits = (BloomApp.state.habits || []).slice(0, 7);
+    const habits = (state.habits || []).slice(0, 7);
     const treeObjs = habits.map((h, i) => {
       const angle = (i / Math.max(1, habits.length)) * Math.PI * 2;
       const rNorm = i % 2 === 0 ? 0.68 : 0.54;
@@ -389,18 +386,15 @@
 
     hitTargets = [];
 
-    // 7. Draw Trees + Clean Pill Labels
     treeObjs.forEach(t => {
       const scale = Math.min(1.38, 0.78 + t.days * 0.032);
       const isSelected = selectedTreeId === t.habit.id;
 
-      // Ground shadow
       ctx.beginPath();
       ctx.ellipse(t.x, t.y + 2, 18 * scale, 8 * scale, 0, 0, Math.PI * 2);
       ctx.fillStyle = isDark ? 'rgba(0,0,0,0.38)' : 'rgba(55, 78, 42, 0.24)';
       ctx.fill();
 
-      // Trunk
       const trunkH = 26 * scale;
       ctx.fillStyle = '#7A543E';
       ctx.beginPath();
@@ -411,7 +405,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Layered Painterly Canopy
       const topY = t.y - trunkH - 12 * scale;
       const puffs = [
         { dx: -11, dy: 4, r: 12, c: isDark ? '#3F6641' : '#6A945E' },
@@ -426,7 +419,6 @@
         ctx.fill();
       });
 
-      // Pink Blossoms as tree grows (or subtle bud at 1+ days)
       if (t.days >= 1) {
         const blossoms = t.days >= 10
           ? [[-8, -6], [7, -4], [0, -13], [-12, 3], [11, 2], [2, 3]]
@@ -439,7 +431,6 @@
         });
       }
 
-      // Selection ring
       if (isSelected) {
         ctx.beginPath();
         ctx.ellipse(t.x, t.y + 2, 22 * scale, 10 * scale, 0, 0, Math.PI * 2);
@@ -448,7 +439,6 @@
         ctx.stroke();
       }
 
-      // Floating Label Pill
       const label = `${t.habit.name.slice(0, 15)} • ${t.days}`;
       ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       const tw = ctx.measureText(label).width;
@@ -484,15 +474,15 @@
 
   function renderOrchardView() {
     const view = document.getElementById('view-orchard');
-    if (!view) return;
-    ensureExtras();
+    const state = ensureExtras();
+    if (!view || !state) return;
 
-    const habits = BloomApp.state.habits || [];
+    const habits = state.habits || [];
     let totalDotDays = 0;
     habits.forEach(h => { totalDotDays += getHabitTotalDays(h.id); });
 
-    const histTotal = Object.values(BloomApp.state.habitHistory || {}).reduce((a, b) => a + b, 0);
-    const xp = (BloomApp.state.coins || 0) * 10 + (totalDotDays + histTotal) * 25;
+    const histTotal = Object.values(state.habitHistory || {}).reduce((a, b) => a + b, 0);
+    const xp = (state.coins || 0) * 10 + (totalDotDays + histTotal) * 25;
     const level = Math.floor(xp / 350) + 1;
     const ranks = ['Seedling', 'Sprout', 'Sapling', 'Garden', 'Meadow', 'Orchard', 'Grove', 'Sanctuary'];
     const rank = ranks[Math.min(ranks.length - 1, level - 1)];
@@ -503,7 +493,7 @@
       const d = new Date();
       d.setDate(d.getDate() - (63 - i));
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const count = (BloomApp.state.habitHistory || {})[key] || 0;
+      const count = (state.habitHistory || {})[key] || 0;
       const lvl = count >= 5 ? 'l4' : count >= 3 ? 'l3' : count >= 2 ? 'l2' : count >= 1 ? 'l1' : '';
       return `<div class="con-sq ${lvl}" title="${key}: ${count} habits"></div>`;
     }).join('');
@@ -570,7 +560,6 @@
 
     drawOrchardCanvas();
 
-    // Drag to spin + Click to select tree
     const canvas = view.querySelector('#orchardCanvas');
     let dragging = false, moved = false, startX = 0, startAngle = orchardAngle;
 
@@ -591,7 +580,6 @@
         const r = canvas.getBoundingClientRect();
         const mx = e.clientX - r.left;
         const my = e.clientY - r.top;
-        // Check front-most tree first
         const hit = [...hitTargets].reverse().find(t => mx >= t.x1 && mx <= t.x2 && my >= t.y1 && my <= t.y2);
         selectedTreeId = hit ? hit.id : null;
         renderOrchardView();
@@ -610,23 +598,20 @@
       const now = new Date();
       const ymKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       const day = now.getDate();
-      BloomApp.state.habitDots[ymKey] = BloomApp.state.habitDots[ymKey] || {};
-      const arr = BloomApp.state.habitDots[ymKey][selectedTreeId] || [];
+      state.habitDots[ymKey] = state.habitDots[ymKey] || {};
+      const arr = state.habitDots[ymKey][selectedTreeId] || [];
       if (!arr.includes(day)) {
         arr.push(day);
-        BloomApp.state.habitDots[ymKey][selectedTreeId] = arr;
-        BloomApp.addCoins(1, 'Watered your tree! +1 🪙');
+        state.habitDots[ymKey][selectedTreeId] = arr;
+        if (typeof BloomApp.addCoins === 'function') BloomApp.addCoins(1, 'Watered your tree! +1 🪙');
         BloomApp.save();
         renderOrchardView();
-      } else {
+      } else if (typeof BloomApp.toast === 'function') {
         BloomApp.toast('Already watered today! 🌱');
       }
     });
   }
 
-  /* =========================================================
-     INIT
-  ========================================================= */
   document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       ensureOrchardTab();
@@ -634,10 +619,19 @@
       renderHabitDotGrid();
     }, 60);
 
+    const sidebar =
+      document.querySelector('.sidebar') ||
+      document.querySelector('aside') ||
+      document.querySelector('.sidebar-nav')?.parentElement;
+    if (sidebar) {
+      new MutationObserver(() => {
+        if (!document.getElementById('navOrchardBtn')) ensureOrchardTab();
+      }).observe(sidebar, { childList: true, subtree: true });
+    }
+
     window.addEventListener('resize', () => {
-      if (document.getElementById('view-orchard')?.style.display === 'block') {
-        drawOrchardCanvas();
-      }
+      const ov = document.getElementById('view-orchard');
+      if (ov && !ov.classList.contains('hidden')) drawOrchardCanvas();
     });
 
     const planner = document.getElementById('view-planner');
