@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Isma's Bloom Room — 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-mark" title="Isma's Bloom Room">IB</div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="home" title="Bloom Room (Home)">
+          <span>🏡</span><small>Room</small>
+        </button>
+        <button class="nav-btn" data-tab="mind" title="Articulation & Daily Mind">
+          <span>✨</span><small>Mind</small>
+        </button>
+        <button class="nav-btn" data-tab="planner" title="2027 Goals, Vision & Trips">
+          <span>🗓️</span><small>2027</small>
+        </button>
+        <button class="nav-btn" data-tab="studio" title="Library, Poetry & Time Capsule">
+          <span>🪶</span><small>Studio</small>
+        </button>
+        <button class="nav-btn" data-tab="research" title="Master's & Research Journey">
+          <span>🎓</span><small>MSc</small>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="coin-pill" title="Habit Coins">
+          <span>🪙</span><strong id="coinCount">30</strong>
+        </div>
+        <button class="icon-btn" id="backupBtn" title="Export / Import 2027 Backup">💾</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="dateEyebrow">ISMA'S BLOOM ROOM</p>
+          <h1 class="greeting" id="greetingText">Good morning, Isma</h1>
+        </div>
+
+        <div class="topbar-controls">
+          <button class="pill-btn" id="drinkRitualBtn">☕ Chai or iced coffee today?</button>
+          <div class="audio-group">
+            <button class="pill-btn" id="rainBtn">🌧️ Rain</button>
+            <button class="pill-btn" id="fireBtn">🔥 Fire</button>
+          </div>
+          <button class="pill-btn theme-btn" id="themeToggle">🌙 Night Mode</button>
+        </div>
+      </header>
+
+      <!-- Tab Views -->
+      <section id="view-home" class="tab-view active"></section>
+      <section id="view-mind" class="tab-view"></section>
+      <section id="view-planner" class="tab-view">
+        <div class="card placeholder-card">
+          <h2>2027 Goals, Vision Board & Trips</h2>
+          <p>Coming in Phase 4 — categorized goal rings, your custom photo vision board, weekly quick-add calendar, and trip countdowns.</p>
+        </div>
+      </section>
+      <section id="view-studio" class="tab-view">
+        <div class="card placeholder-card">
+          <h2>Library, Writing Studio & Time Capsule</h2>
+          <p>Coming in Phase 5 — visual bookshelf, weekly essay prompts, poetry corner, and your wax-sealed Dec 31, 2027 letter.</p>
+        </div>
+      </section>
+      <section id="view-research" class="tab-view">
+        <div class="card placeholder-card">
+          <h2>Master's & Research Journey</h2>
+          <p>Coming in Phase 6 — Erasmus Mundus & internship trackers, biosignals seminar milestones, paper reading log, and SOP/LOR dossier.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Backup Modal -->
+  <div class="modal-backdrop hidden" id="backupModal">
+    <div class="modal-card">
+      <h3>2027 Journal Backup</h3>
+      <p class="muted">Download a copy of your entire 2027 progress to keep safe, or restore a previous backup file.</p>
+      <div class="modal-actions">
+        <button class="primary-btn" id="exportDataBtn">⬇️ Download Backup (.json)</button>
+        <label class="pill-btn" style="cursor:pointer;">
+          ⬆️ Restore Backup
+          <input type="file" id="importDataInput" accept=".json" hidden />
+        </label>
+        <button class="pill-btn" id="closeBackupBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- Core State + Modular Phase Scripts -->
+  <script src="js/state.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/mind.js"></script>
+</body>
+</html>
+
+<script src="js/planner.js"></script>
+
+<script src="js/studio.js"></script>
+<script src="js/research.js"></script>
+<script src="js/living-room.js"></script>
+
+<script src="js/active-tools.js"></script>
+<script src="js/polish.js"></script>
+
+<script src="js/stickers.js"></script>
