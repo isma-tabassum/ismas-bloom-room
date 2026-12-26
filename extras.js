@@ -90,13 +90,16 @@
       nav.appendChild(btn);
     }
   }
-
-  function ensureCalendarStyles() {
-    if (document.getElementById('bloomCalFixStyle')) return;
-    const style = document.createElement('style');
-    style.id = 'bloomCalFixStyle';
+function ensureCalendarStyles() {
+    let style = document.getElementById('bloomCalFixStyle');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'bloomCalFixStyle';
+      document.head.appendChild(style);
+    }
     style.textContent = `
-      #monthlyCalCard .cal-header {
+      #monthlyCalCard .cal-header,
+      #habitDotCard .cal-header {
         display: flex; justify-content: space-between; align-items: center;
         flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
       }
@@ -113,7 +116,7 @@
         gap: 6px;
       }
       #monthlyCalCard .cal-cell {
-        min-height: 86px; padding: 7px; border-radius: 10px;
+        min-height: 82px; padding: 7px; border-radius: 10px;
         background: var(--surface-2); border: 1px solid var(--border);
         display: flex; flex-direction: column; gap: 4px;
         cursor: pointer; min-width: 0;
@@ -126,12 +129,57 @@
       #monthlyCalCard .cal-num { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
       #monthlyCalCard .cal-pill {
         font-size: 0.7rem; padding: 2px 6px; border-radius: 6px;
-        background: var(--accent-soft); color: var(--text);
-        border-left: 2.5px solid var(--accent);
+        background: var(--accent-soft, rgba(184, 93, 110, 0.16));
+        color: var(--text); border-left: 2.5px solid var(--accent);
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
+
+      /* Habit Tracker Dot Grid */
+      #habitDotCard .dot-grid-wrap {
+        overflow-x: auto;
+        padding-bottom: 6px;
+      }
+      #habitDotCard .dot-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 3px 6px;
+        font-size: 0.75rem;
+      }
+      #habitDotCard .dot-table th {
+        font-weight: 600;
+        color: var(--text-muted);
+        text-align: center;
+        min-width: 22px;
+      }
+      #habitDotCard .dot-table th:first-child,
+      #habitDotCard .dot-habit-name {
+        text-align: left;
+        white-space: nowrap;
+        padding-right: 12px;
+        font-weight: 500;
+        position: sticky;
+        left: 0;
+        background: var(--surface);
+      }
+      #habitDotCard .dot-cell {
+        text-align: center;
+        vertical-align: middle;
+      }
+      #habitDotCard .habit-dot {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        border: 1.5px solid var(--dot-color, var(--accent));
+        background: transparent;
+        cursor: pointer;
+        transition: transform 0.12s ease, background 0.12s ease;
+      }
+      #habitDotCard .habit-dot:hover { transform: scale(1.18); }
+      #habitDotCard .habit-dot.filled {
+        background: var(--dot-color, var(--accent));
+      }
     `;
-    document.head.appendChild(style);
   }
 
   function renderMonthlyCalendar() {
@@ -229,6 +277,7 @@
   }
 
   function renderHabitDotGrid() {
+    ensureCalendarStyles();
     const planner = document.getElementById('view-planner');
     if (!planner) return;
     const state = ensureExtras();
