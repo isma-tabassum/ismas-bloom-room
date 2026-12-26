@@ -36,8 +36,8 @@
         <!-- Room Viewport -->
         <div class="card room-card">
           <div class="room-stage" id="roomStage">
-            <img src="assets/day-room.webp" alt="Isma's Day Room" class="room-img day" />
-            <img src="assets/night-room.webp" alt="Isma's Night Room" class="room-img night" />
+            <img src="day-room.webp" alt="Isma's Day Room" class="room-img day" />
+            <img src="night-room.webp" alt="Isma's Night Room" class="room-img night" />
             <div class="room-badge" id="roomStatus">Doing well • Tap glowing dots</div>
 
             <!-- Core Hotspots -->
